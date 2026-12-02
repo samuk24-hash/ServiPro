@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Remodelación y mantenimiento con respaldo{% endblock %}
+{% block content %}
+<section class="hero mb-5">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <span class="badge text-bg-warning mb-3"><i class="bi bi-patch-check-fill me-1"></i>Profesionales verificados por ServiPro</span>
+      <h1 class="display-5">Arreglos y remodelaciones <br>con respaldo de una empresa.</h1>
+      <p class="lead my-4">No contratas a un desconocido: ServiPro revisa, aprueba y respalda a cada profesional que llega a tu casa.</p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'mi_panel' %}" class="btn btn-accent btn-lg">Ir a mi panel</a>
+        {% else %}
+          <a href="{% url 'registro_cliente' %}" class="btn btn-accent btn-lg">Solicitar un servicio</a>
+          <a href="{% url 'registro_trabajador' %}" class="btn btn-outline-light btn-lg">Soy profesional</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4 d-none d-lg-block text-center"><i class="bi bi-house-gear-fill" style="font-size:9rem;opacity:.25"></i></div>
+  </div>
+</section>
+
+<section id="como-funciona" class="mb-5">
+  <h2 class="h4 text-center mb-4">¿Cómo funciona?</h2>
+  <div class="row g-4 text-center">
+    <div class="col-md-4"><div class="paso-num mb-2">1</div><h3 class="h6">Eliges el servicio</h3>
+      <p class="text-muted small">Consulta el catálogo y cuéntanos qué necesitas arreglar.</p></div>
+    <div class="col-md-4"><div class="paso-num mb-2">2</div><h3 class="h6">Te asignamos un profesional</h3>
+      <p class="text-muted small">Solo trabajadores aprobados y disponibles, elegidos por su experiencia y calificación.</p></div>
+    <div class="col-md-4"><div class="paso-num mb-2">3</div><h3 class="h6">Pagas cuando quedas conforme</h3>
+      <p class="text-muted small">El pago se libera únicamente cuando confirmas que el trabajo quedó bien.</p></div>
+  </div>
+</section>
+
+<section id="servicios" class="mb-5">
+  <h2 class="h4 text-center mb-4">Servicios disponibles</h2>
+  <div class="row g-3">
+    {% for s in servicios %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="card card-servicio h-100"><div class="card-body d-flex gap-3">
+          <span class="icono-servicio flex-shrink-0"><i class="bi {{ s.icono }}"></i></span>
+          <div><h3 class="h6 mb-1">{{ s.nombre }}</h3>
+            <p class="small text-muted mb-1">{{ s.descripcion }}</p>
+            <span class="small fw-semibold">Desde {{ s.precio_base|cop }}</span></div>
+        </div></div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">Pronto publicaremos los servicios.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="p-4 rounded-4 bg-white shadow-sm">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-8">
+      <h2 class="h5"><i class="bi bi-shield-check text-success me-1"></i>Garantía ServiPro</h2>
+      <p class="mb-0 text-muted">Si un trabajo queda mal, la empresa responde. Cada profesional pasa por un filtro de aprobación y
+        mantiene una calificación mínima de 4 estrellas para seguir activo en la plataforma.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      {% if not user.is_authenticated %}<a href="{% url 'registro_trabajador' %}" class="btn btn-outline-primary">Quiero ofrecer mis servicios</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

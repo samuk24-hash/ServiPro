@@ -1,0 +1,20 @@
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for field in form %}
+  <div class="mb-3">
+    <label class="form-label fw-semibold" {% if field.widget_type != 'checkboxselectmultiple' %}for="{{ field.id_for_label }}"{% endif %}>{{ field.label }}</label>
+    {% if field.widget_type == 'checkboxselectmultiple' %}
+      <div>
+        {% for ch in field %}
+          <div class="form-check form-check-inline">{{ ch.tag }}
+            <label class="form-check-label" for="{{ ch.id_for_label }}">{{ ch.choice_label }}</label></div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ field }}
+    {% endif %}
+    {% for e in field.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+  </div>
+{% endfor %}

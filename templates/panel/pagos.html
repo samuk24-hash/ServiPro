@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Pagos simulados{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Pagos simulados</h1>
+<p class="text-muted small">Aquí se ve cómo se repartiría el dinero cuando el cliente confirma cada servicio. No se procesa dinero real.</p>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card card-stat"><div class="card-body"><div class="num">{{ totales.total|cop }}</div><div class="small text-muted">Total cobrado a clientes</div></div></div></div>
+  <div class="col-md-4"><div class="card card-stat"><div class="card-body"><div class="num">{{ totales.comision|cop }}</div><div class="small text-muted">Comisión de la empresa</div></div></div></div>
+  <div class="col-md-4"><div class="card card-stat"><div class="card-body"><div class="num">{{ totales.trabajadores|cop }}</div><div class="small text-muted">Pagado a profesionales</div></div></div></div>
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 tabla-simple">
+    <thead><tr><th>Solicitud</th><th>Servicio</th><th>Cliente</th><th>Profesional</th><th>Total</th><th>Comisión</th><th>Profesional recibe</th><th>Fecha</th></tr></thead>
+    <tbody>
+    {% for p in pagos %}
+      <tr><td>#{{ p.solicitud_id }}</td><td>{{ p.solicitud.servicio.nombre }}</td><td>{{ p.solicitud.cliente.nombre_visible }}</td>
+        <td>{{ p.solicitud.trabajador }}</td><td>{{ p.monto_total|cop }}</td><td>{{ p.comision|cop }}</td>
+        <td>{{ p.monto_trabajador|cop }}</td><td class="small text-muted">{{ p.fecha_liberacion|date:"d/m/Y H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">Aún no se ha liberado ningún pago.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

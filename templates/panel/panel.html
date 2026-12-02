@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Panel de la empresa{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Panel de la empresa</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card card-stat"><div class="card-body">
+    <div class="num">{{ total_solicitudes }}</div><div class="small text-muted">Solicitudes totales</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card card-stat"><div class="card-body">
+    <div class="num">{{ n_aprobados }}</div><div class="small text-muted">Trabajadores activos</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card card-stat"><div class="card-body">
+    <div class="num">{{ pagos.comision|cop }}</div><div class="small text-muted">Comisión acumulada (simulada)</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card card-stat"><div class="card-body">
+    <div class="num">{{ pagos.total|cop }}</div><div class="small text-muted">Total facturado (simulado)</div></div></div></div>
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <h2 class="h6 text-uppercase text-muted">Solicitudes por estado</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for codigo, etiqueta, n in resumen %}
+      <a class="text-decoration-none" href="{% url 'panel_solicitudes' %}?estado={{ codigo }}">
+        <span class="badge fs-6 text-bg-{{ codigo|clase_estado }}">{{ n }} · {{ etiqueta }}</span></a>
+    {% endfor %}
+  </div>
+</div></div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6 text-uppercase text-muted"><i class="bi bi-person-check me-1"></i>Trabajadores por aprobar ({{ trabajadores_pendientes|length }})</h2>
+      {% for t in trabajadores_pendientes %}
+        <div class="border-bottom py-2 d-flex justify-content-between align-items-center gap-2">
+          <div><strong>{{ t.usuario.nombre_visible }}</strong>
+            <div class="small text-muted">{{ t.experiencia_anios }} años · {% for s in t.servicios.all %}{{ s.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+          <div class="d-flex gap-1">
+            <form method="post" action="{% url 'panel_trabajador_accion' t.pk 'aprobar' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'panel' %}"><button class="btn btn-sm btn-success">Aprobar</button></form>
+            <form method="post" action="{% url 'panel_trabajador_accion' t.pk 'rechazar' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'panel' %}"><button class="btn btn-sm btn-outline-danger">Rechazar</button></form>
+          </div>
+        </div>
+      {% empty %}<p class="small text-muted mb-0">No hay trabajadores esperando aprobación.</p>{% endfor %}
+      <a href="{% url 'panel_trabajadores' %}" class="small d-inline-block mt-2">Ver todos los trabajadores →</a>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100 {% if solicitudes_pendientes %}border-warning{% endif %}"><div class="card-body">
+      <h2 class="h6 text-uppercase text-muted"><i class="bi bi-exclamation-triangle me-1"></i>Solicitudes sin trabajador ({{ solicitudes_pendientes|length }})</h2>
+      {% for s in solicitudes_pendientes %}
+        <div class="border-bottom py-2 small"><strong>#{{ s.pk }} {{ s.servicio.nombre }}</strong> · {{ s.cliente.nombre_visible }}<br>
+          <span class="text-muted">{{ s.direccion }} · {{ s.creada|date:"d/m H:i" }}</span></div>
+      {% empty %}<p class="small text-muted mb-0">Todas las solicitudes tienen profesional asignado.</p>{% endfor %}
+      {% if solicitudes_pendientes %}<a href="{% url 'panel_solicitudes' %}?estado=PENDIENTE" class="small d-inline-block mt-2">Asignar ahora →</a>{% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4"><div class="card-body">
+  <h2 class="h6 text-uppercase text-muted">Actividad reciente</h2>
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <tbody>
+    {% for s in ultimas %}
+      <tr><td>#{{ s.pk }}</td><td>{{ s.servicio.nombre }}</td><td>{{ s.cliente.nombre_visible }}</td>
+        <td>{% if s.trabajador %}{{ s.trabajador }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+        <td><span class="badge text-bg-{{ s.estado|clase_estado }}">{{ s.get_estado_display }}</span></td>
+        <td class="small text-muted">{{ s.actualizada|date:"d/m H:i" }}</td></tr>
+    {% empty %}<tr><td class="text-muted">Aún no hay actividad.</td></tr>{% endfor %}
+    </tbody></table></div>
+</div></div>
+{% endblock %}

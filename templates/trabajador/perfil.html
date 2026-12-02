@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Mi perfil{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Mi perfil</h1>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5 mb-0">{{ perfil.usuario.nombre_visible }}</h2>
+      <p class="mb-2"><span class="badge text-bg-{{ perfil.estado|clase_estado }}">{{ perfil.get_estado_display }}</span>
+        {% if perfil.estado == 'APROBADO' %}<span class="badge text-bg-{% if perfil.disponible %}success{% else %}secondary{% endif %}">{% if perfil.disponible %}Disponible{% else %}No disponible{% endif %}</span>{% endif %}</p>
+      <p class="small text-muted">{{ perfil.descripcion }}</p>
+      <p class="small mb-1"><strong>Experiencia:</strong> {{ perfil.experiencia_anios }} años</p>
+      <p class="small mb-3"><strong>Servicios:</strong> {% for s in perfil.servicios.all %}{{ s.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      {% if perfil.estado == 'APROBADO' %}
+        <form method="post">{% csrf_token %}
+          <button class="btn btn-outline-primary btn-sm" type="submit">
+            {% if perfil.disponible %}Pasar a no disponible{% else %}Marcar como disponible{% endif %}</button></form>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="row g-3 mb-3">
+      <div class="col-4"><div class="card card-stat text-center"><div class="card-body">
+        <div class="num">{% if perfil.calificacion_promedio %}{{ perfil.calificacion_promedio }}{% else %}—{% endif %}</div>
+        <div class="small text-muted">Calificación</div></div></div></div>
+      <div class="col-4"><div class="card card-stat text-center"><div class="card-body">
+        <div class="num">{{ trabajos_pagados }}</div><div class="small text-muted">Trabajos cerrados</div></div></div></div>
+      <div class="col-4"><div class="card card-stat text-center"><div class="card-body">
+        <div class="num fs-5 pt-2">{{ perfil.ingresos_simulados|cop }}</div><div class="small text-muted">Ingresos (simulados)</div></div></div></div>
+    </div>
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6 text-uppercase text-muted">Últimas calificaciones recibidas</h2>
+      {% for c in recibidas %}
+        <div class="border-bottom py-2"><span class="estrellas">{{ c.puntaje|estrellas }}</span>
+          <span class="small text-muted"> · {{ c.autor.nombre_visible }}</span>
+          {% if c.comentario %}<div class="small">“{{ c.comentario }}”</div>{% endif %}</div>
+      {% empty %}<p class="small text-muted mb-0">Todavía no tienes calificaciones.</p>{% endfor %}
+      <p class="small text-muted mt-3 mb-0">Para seguir activo necesitas un promedio mínimo de 4,0 estrellas.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

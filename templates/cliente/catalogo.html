@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Catálogo{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">¿Qué necesitas arreglar?</h1>
+<p class="text-muted mb-4">Elige un servicio: te asignaremos un profesional aprobado por ServiPro.</p>
+<div class="row g-3">
+  {% for s in servicios %}
+    <div class="col-sm-6 col-lg-4">
+      <div class="card card-servicio h-100"><div class="card-body d-flex flex-column">
+        <div class="d-flex gap-3 mb-2">
+          <span class="icono-servicio flex-shrink-0"><i class="bi {{ s.icono }}"></i></span>
+          <div><h2 class="h5 mb-0">{{ s.nombre }}</h2><span class="small text-muted">Desde {{ s.precio_base|cop }}</span></div>
+        </div>
+        <p class="small text-muted flex-grow-1">{{ s.descripcion }}</p>
+        <a href="{% url 'solicitar' s.pk %}" class="btn btn-primary">Solicitar</a>
+      </div></div>
+    </div>
+  {% empty %}
+    <p class="text-muted">No hay servicios publicados todavía.</p>
+  {% endfor %}
+</div>
+{% endblock %}

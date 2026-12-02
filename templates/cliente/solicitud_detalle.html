@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Solicitud #{{ s.pk }}{% endblock %}
+{% block content %}
+<a href="{% url 'mis_solicitudes' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Mis solicitudes</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-2 mb-3 gap-2">
+  <h1 class="h3 mb-0">{{ s.servicio.nombre }} <small class="text-muted">#{{ s.pk }}</small></h1>
+  <span class="badge fs-6 text-bg-{{ s.estado|clase_estado }}">{{ s.get_estado_display }}</span>
+</div>
+
+{% if s.estado != 'CANCELADA' %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  {% with p=s.estado|paso %}
+  <ol class="progreso mb-0">
+    <li class="{% if p > 1 %}hecho{% elif p == 1 %}actual{% endif %}">Solicitada</li>
+    <li class="{% if p > 2 %}hecho{% elif p == 2 %}actual{% endif %}">Profesional asignado</li>
+    <li class="{% if p > 3 %}hecho{% elif p == 3 %}actual{% endif %}">Trabajo terminado</li>
+    <li class="{% if p == 4 %}hecho{% endif %}">Confirmado y pagado</li>
+  </ol>
+  {% endwith %}
+</div></div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6 text-uppercase text-muted">Detalle</h2>
+      <p class="mb-1"><i class="bi bi-geo-alt me-1"></i>{{ s.direccion }}</p>
+      <p class="mb-1"><i class="bi bi-chat-left-text me-1"></i>{{ s.descripcion }}</p>
+      <p class="mb-1"><i class="bi bi-calendar3 me-1"></i>Solicitado el {{ s.creada|date:"d/m/Y H:i" }}</p>
+      <p class="mb-0"><i class="bi bi-cash me-1"></i>Precio acordado: <strong>{{ s.precio_acordado|cop }}</strong></p>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6 text-uppercase text-muted">Profesional</h2>
+      {% if s.trabajador %}
+        <p class="h5 mb-0">{{ s.trabajador }}</p>
+        <p class="estrellas mb-1">{{ s.trabajador.calificacion_promedio|estrellas }}</p>
+        <p class="small text-muted mb-0">{{ s.trabajador.experiencia_anios }} años de experiencia · aprobado por ServiPro</p>
+      {% else %}
+        <p class="text-muted mb-0">{% if s.estado == 'CANCELADA' %}La solicitud fue cancelada.{% else %}Estamos buscando un profesional disponible. Te asignaremos uno en cuanto haya alguien libre.{% endif %}</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+{% if pago %}
+<div class="card shadow-sm mt-3 border-success"><div class="card-body">
+  <h2 class="h6 text-uppercase text-success"><i class="bi bi-check-circle-fill me-1"></i>Pago simulado liberado</h2>
+  <div class="row text-center">
+    <div class="col-4"><div class="small text-muted">Total</div><div class="fw-bold">{{ pago.monto_total|cop }}</div></div>
+    <div class="col-4"><div class="small text-muted">Comisión ServiPro</div><div class="fw-bold">{{ pago.comision|cop }}</div></div>
+    <div class="col-4"><div class="small text-muted">Recibe el profesional</div><div class="fw-bold">{{ pago.monto_trabajador|cop }}</div></div>
+  </div>
+  {% if mi_calificacion %}<p class="small mt-3 mb-0">Tu calificación: <span class="estrellas">{{ mi_calificacion.puntaje|estrellas }}</span></p>{% endif %}
+</div></div>
+{% endif %}
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+  {% if s.estado == 'TERMINADA' %}
+    <a href="{% url 'solicitud_confirmar' s.pk %}" class="btn btn-accent"><i class="bi bi-hand-thumbs-up me-1"></i>Confirmar servicio y calificar</a>
+  {% endif %}
+  {% if s.cancelable %}
+    <form method="post" action="{% url 'solicitud_cancelar' s.pk %}" onsubmit="return confirm('¿Cancelar esta solicitud?');">{% csrf_token %}
+      <button class="btn btn-outline-danger" type="submit">Cancelar solicitud</button></form>
+  {% endif %}
+</div>
+{% endblock %}

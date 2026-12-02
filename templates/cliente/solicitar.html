@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Solicitar {{ servicio.nombre }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <a href="{% url 'catalogo' %}" class="small text-decoration-none"><i class="bi bi-arrow-left"></i> Volver al catálogo</a>
+  <div class="card shadow-sm mt-2"><div class="card-body p-4">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      <span class="icono-servicio"><i class="bi {{ servicio.icono }}"></i></span>
+      <div><h1 class="h4 mb-0">Solicitar {{ servicio.nombre }}</h1>
+        <span class="text-muted small">Precio base: <strong>{{ servicio.precio_base|cop }}</strong> (el pago se simula y solo se libera cuando confirmes)</span></div>
+    </div>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "partials/_campos.html" %}
+      <button class="btn btn-primary" type="submit"><i class="bi bi-send me-1"></i>Enviar solicitud</button>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

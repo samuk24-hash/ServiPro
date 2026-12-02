@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load formato %}
+{% block title %}Solicitudes{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Solicitudes</h1>
+  <div class="btn-group btn-group-sm flex-wrap">
+    <a class="btn btn-outline-primary {% if not estado %}active{% endif %}" href="{% url 'panel_solicitudes' %}">Todas</a>
+    {% for codigo, nombre in estados %}
+      <a class="btn btn-outline-primary {% if estado == codigo %}active{% endif %}" href="?estado={{ codigo }}">{{ nombre }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="card shadow-sm"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 tabla-simple">
+    <thead><tr><th>#</th><th>Servicio</th><th>Cliente</th><th>Profesional</th><th>Estado</th><th>Precio</th><th>Fecha</th></tr></thead>
+    <tbody>
+    {% for s in solicitudes %}
+      <tr>
+        <td>{{ s.pk }}</td>
+        <td><strong>{{ s.servicio.nombre }}</strong><div class="small text-muted">{{ s.direccion }}</div></td>
+        <td>{{ s.cliente.nombre_visible }}</td>
+        <td>
+          {% if s.trabajador %}{{ s.trabajador }}
+          {% elif s.estado == 'PENDIENTE' %}
+            <form method="post" action="{% url 'panel_solicitud_asignar' s.pk %}" class="d-flex gap-1">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <select name="trabajador" class="form-select form-select-sm" style="min-width:150px">
+                <option value="">Asignación automática</option>
+                {% for c in s.candidatos %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit">Asignar</button>
+            </form>
+            {% if not s.candidatos %}<div class="small text-warning">Sin candidatos disponibles</div>{% endif %}
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </td>
+        <td><span class="badge text-bg-{{ s.estado|clase_estado }}">{{ s.get_estado_display }}</span></td>
+        <td>{{ s.precio_acordado|cop }}</td>
+        <td class="small text-muted">{{ s.creada|date:"d/m/Y H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No hay solicitudes en este filtro.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}
